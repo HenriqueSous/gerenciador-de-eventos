@@ -344,6 +344,7 @@ public class Main {
         Participante p = eventoSelecionado.buscarParticipanteRecursivo(cpf, 0);
 
         if (p != null) {
+            Pessoa pessoa = p;
             System.out.println("Participante encontrado:");
             System.out.println(p.getDescricao());
         } else {
