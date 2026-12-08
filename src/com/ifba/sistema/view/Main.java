@@ -71,7 +71,7 @@ public class Main {
         System.out.println("[5] Cadastrar Subatividade (Hierarquia)");
         System.out.println("[6] Inscrever Participante em uma Atividade");
         System.out.println("[7] Buscar Participante por CPF");
-        System.out.println("[8] Listar Atividades do Evento (Recursivo)");
+        System.out.println("[8] Listar Atividades do Evento");
         System.out.println("[0] Sair");
     }
 

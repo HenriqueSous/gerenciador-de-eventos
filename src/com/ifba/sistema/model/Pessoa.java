@@ -11,13 +11,7 @@ public abstract class Pessoa {
 
     public abstract String getDescricao();
 
-    public String getNome() {
-        return nome;
-    }
+    public String getNome() {return nome;}
 
-    public String getCpf() {
-        return cpf;
-    }
-
-    public abstract String getDescricao();
+    public String getCpf() {return cpf;}
 }
