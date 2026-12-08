@@ -27,13 +27,12 @@ public class GerenciadorService {
         if (alvo == null || participante == null) {
             return false;
         }
-        if (!validarCpf(participante.getCpf()) || !validarEmail(participante.getEmail())) {
+        if (validarCpf(participante.getCpf()) || !validarEmail(participante.getEmail())) {
             return false;
         }
         return alvo.cadastrarParticipante(participante);
     }
 
-    // Parada esquisita
     public boolean inscreverParticipanteEmAtividade(Atividade atividade, String cpf) {
         if (atividade == null || cpf == null) {
             return false;
@@ -50,59 +49,73 @@ public class GerenciadorService {
         if (atividade == null) {
             return false;
         }
-        Evento evento = atividade.getEvento();
 
-        if (verificarConflitosEntreAtividades(evento, atividade)) {
-            return false;
+        if (ValidadorCadastroAtividade.validarAtividade(atividade)) {
+            return atividade.getEvento().adicionarAtividade(atividade);
         }
-        if (verificarConflitoPalestrante(evento, atividade)) {
-            return false;
-        }
-        if (!validarCpf(atividade.getMinistrante().getCpf())) {
-            return false;
-        }
-        return evento.adicionarAtividade(atividade);
+
+        return false;
     }
 
     public boolean adicionarSubAtividade(Atividade atividadePai, Atividade subAtividade) {
         if (atividadePai == null || subAtividade == null) {
             return false;
         }
-        if (!validarCpf(subAtividade.getMinistrante().getCpf())) {
+        if (validarCpf(subAtividade.getMinistrante().getCpf())) {
             return false;
         }
         return atividadePai.adicionarSubAtividade(subAtividade);
     }
 
-    private boolean verificarConflitosEntreAtividades(Evento evento, Atividade atividade) {
-        for (Atividade atv : evento.getAtividades()) {
-            if (atv != null) {
-                if (atv.getLocal().equalsIgnoreCase(atividade.getLocal()) && atv.getHorario().equalsIgnoreCase(atividade.getHorario())) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean verificarConflitoPalestrante(Evento evento, Atividade novaAtividade) {
-        for (Atividade atv : evento.getAtividades()) {
-            if (atv != null) {
-                if (atv.getMinistrante().getCpf().equals(novaAtividade.getMinistrante().getCpf()) &&
-                        atv.getHorario().equalsIgnoreCase(novaAtividade.getHorario())) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean validarCpf(String cpf) {
-        return cpf != null && cpf.matches("\\d{11}");
+    private static boolean validarCpf(String cpf) {
+        return cpf == null || !cpf.matches("\\d{11}");
     }
 
     private boolean validarEmail(String email) {
         return email != null && email.contains("@");
+    }
+
+    private static class ValidadorCadastroAtividade {
+        public static boolean validarAtividade(Atividade atividade) {
+            Evento evento = atividade.getEvento();
+            if (evento == null || atividade.getMinistrante() == null) {
+                return false;
+            }
+
+            if (validarCpf(atividade.getMinistrante().getCpf())) {
+                return false;
+            }
+            if (verificarConflitosEntreAtividades(evento, atividade)) {
+                return false;
+            }
+            if (verificarConflitoMinistrante(evento, atividade)) {
+                return false;
+            }
+            return true;
+        }
+
+        private static boolean verificarConflitosEntreAtividades(Evento evento, Atividade atividade) {
+            for (Atividade atv : evento.getAtividades()) {
+                if (atv != null) {
+                    if (atv.getLocal().equalsIgnoreCase(atividade.getLocal()) && atv.getHorario().equalsIgnoreCase(atividade.getHorario())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static boolean verificarConflitoMinistrante(Evento evento, Atividade novaAtividade) {
+            for (Atividade atv : evento.getAtividades()) {
+                if (atv != null) {
+                    if (atv.getMinistrante().getCpf().equals(novaAtividade.getMinistrante().getCpf()) &&
+                            atv.getHorario().equalsIgnoreCase(novaAtividade.getHorario())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     public Evento[] getEventos() {
