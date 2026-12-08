@@ -2,11 +2,11 @@ package com.ifba.sistema.model;
 
 public class Evento implements Inscrevivel{
     private String nome;
-    private int capacidadeMaxima;
+    private Integer capacidadeMaxima;
     private Participante[] participantes;
     private Atividade[] atividades;
-    private int indiceAtividade;
-    private int indiceParticipante;
+    private Integer indiceAtividade;
+    private Integer indiceParticipante;
 
     public Evento(String nome, int capacidadeMaxima) {
         this.nome = nome;

@@ -7,11 +7,11 @@ public abstract class Atividade implements Inscrevivel{
     private int duracaoMinutos;
     private Ministrante ministrante;
     private Evento evento;
-    private int capacidadeMaxima;
-    private int indiceParticipante;
+    private Integer capacidadeMaxima;
+    private Integer indiceParticipante;
     private Participante[] inscritos;
     private Atividade[] subAtividades;
-    private int indiceSubAtividade;
+    private Integer indiceSubAtividade;
 
     public Atividade(String nome, String local, String horario, int duracaoMinutos, Ministrante ministrante, Evento evento, int capacidadeMaxima) {
         this.nome = nome;
