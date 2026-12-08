@@ -33,12 +33,13 @@ public class GerenciadorService {
         return alvo.cadastrarParticipante(participante);
     }
 
-    public boolean inscreverParticipanteEmAtividade(Atividade atividade, String cpfParticipante) {
-        if (atividade == null || cpfParticipante == null) {
+    // Parada esquisita
+    public boolean inscreverParticipanteEmAtividade(Atividade atividade, String cpf) {
+        if (atividade == null || cpf == null) {
             return false;
         }
         Evento evento = atividade.getEvento();
-        Participante participante = evento.buscarParticipanteRecursivo(cpfParticipante, 0);
+        Participante participante = evento.buscarParticipanteRecursivo(cpf, 0);
         if (participante == null) {
             return false;
         }
