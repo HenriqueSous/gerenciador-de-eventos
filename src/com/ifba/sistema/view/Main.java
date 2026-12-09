@@ -341,7 +341,7 @@ public class Main {
         System.out.print("Informe o CPF do participante: ");
         String cpf = scanner.nextLine();
 
-        Participante p = eventoSelecionado.buscarParticipanteRecursivo(cpf, 0);
+        Participante p = eventoSelecionado.buscarParticipante(cpf);
 
         if (p != null) {
             Pessoa pessoa = p;

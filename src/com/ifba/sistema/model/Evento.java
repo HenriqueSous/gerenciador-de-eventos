@@ -49,7 +49,11 @@ public class Evento implements Inscrevivel{
         return this.capacidadeMaxima - this.indiceParticipante;
     }
 
-    public Participante buscarParticipanteRecursivo(String cpf, int indice) {
+    public Participante buscarParticipante(String cpf) {
+        return buscarParticipanteRecursivo(cpf, 0);
+    }
+
+    private Participante buscarParticipanteRecursivo(String cpf, int indice) {
         if (indice >= this.participantes.length || indice >= this.indiceParticipante) {
             return null;
         }

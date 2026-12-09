@@ -47,7 +47,7 @@ class EventoTest {
 
     @Test
     void deveRetornarNuloAoBuscarCpfEmEventoVazio() {
-        assertNull(evento.buscarParticipanteRecursivo(ana.getCpf(), 0));
+        assertNull(evento.buscarParticipante(ana.getCpf()));
     }
 
     @Test
@@ -59,10 +59,9 @@ class EventoTest {
             assertTrue(evento.cadastrarParticipante(pessoa));
         }
         for (Participante pessoa : inscritos) {
-            assertSame(pessoa, evento.buscarParticipanteRecursivo(pessoa.getCpf(), 0));
+            assertSame(pessoa, evento.buscarParticipante(pessoa.getCpf()));
         }
-        assertNull(evento.buscarParticipanteRecursivo("44444444444", 0));
-        assertNull(evento.buscarParticipanteRecursivo(ana.getCpf(), 1));
+        assertNull(evento.buscarParticipante("44444444444"));
     }
 
     @Test

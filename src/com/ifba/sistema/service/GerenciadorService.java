@@ -38,7 +38,7 @@ public class GerenciadorService {
             return false;
         }
         Evento evento = atividade.getEvento();
-        Participante participante = evento.buscarParticipanteRecursivo(cpf, 0);
+        Participante participante = evento.buscarParticipante(cpf);
         if (participante == null) {
             return false;
         }
