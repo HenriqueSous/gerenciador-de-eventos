@@ -6,6 +6,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class GerenciadorServiceTest {
@@ -27,7 +29,7 @@ class GerenciadorServiceTest {
             assertTrue(service.criarEvento(esperados[i]));
         }
         assertFalse(service.criarEvento(evento));
-        assertArrayEquals(esperados, service.getEventos());
+        assertEquals(List.of(esperados), service.getEventos());
     }
 
     @Test
@@ -38,8 +40,8 @@ class GerenciadorServiceTest {
             assertTrue(service.adicionarAtividade(esperadas[i]));
         }
         assertFalse(service.adicionarAtividade(palestra("Auditório", "18h", lu, 2)));
-        assertEquals(10, evento.getIndiceAtividade());
-        assertArrayEquals(esperadas, evento.getAtividades());
+        assertEquals(10, evento.getAtividades().size());
+        assertEquals(List.of(esperadas), evento.getAtividades());
     }
 
     @Test
@@ -72,23 +74,23 @@ class GerenciadorServiceTest {
     }
 
     private void conferirAtividades(Atividade... esperadas) {
-        assertEquals(esperadas.length, evento.getIndiceAtividade());
-        assertArrayEquals(java.util.Arrays.copyOf(esperadas, 10), evento.getAtividades());
+        assertEquals(esperadas.length, evento.getAtividades().size());
+        assertEquals(List.of(esperadas), evento.getAtividades());
     }
 
     @Test
     void deveInscreverPorCpfNaAtividadeEPreservarVagasDoEvento() {
         Palestra atividade = palestra("Sala", "09h", lu, 2);
         assertTrue(service.criarEvento(evento));
-        assertSame(evento, service.getEventos()[0]);
+        assertSame(evento, service.getEventos().get(0));
         assertTrue(service.realizarInscricao(evento, ana));
         assertTrue(service.adicionarAtividade(atividade));
         assertTrue(service.inscreverParticipanteEmAtividade(atividade, ana.getCpf()));
         conferirAtividades(atividade);
         assertTrue(evento.isParticipanteInscrito(ana));
         assertTrue(atividade.isParticipanteInscrito(ana));
-        assertArrayEquals(new Participante[]{ana, null, null}, evento.getParticipantes());
-        assertArrayEquals(new Participante[]{ana, null}, atividade.getInscritos());
+        assertEquals(List.of(ana), evento.getParticipantes());
+        assertEquals(List.of(ana), atividade.getInscritos());
         assertEquals(2, evento.getVagasDisponiveis());
         assertEquals(1, atividade.getVagasDisponiveis());
     }
@@ -103,7 +105,7 @@ class GerenciadorServiceTest {
         Palestra atividade = palestra("Sala", "09h", lu, 2);
         assertTrue(service.adicionarAtividade(atividade));
         assertFalse(service.inscreverParticipanteEmAtividade(atividade, ana.getCpf()));
-        assertArrayEquals(new Participante[2], atividade.getInscritos());
+        assertEquals(List.of(), atividade.getInscritos());
         assertEquals(2, atividade.getVagasDisponiveis());
         assertTrue(outro.isParticipanteInscrito(ana));
         assertFalse(evento.isParticipanteInscrito(ana));
@@ -116,7 +118,7 @@ class GerenciadorServiceTest {
         assertTrue(service.realizarInscricao(evento, ana));
         assertTrue(service.inscreverParticipanteEmAtividade(atividade, ana.getCpf()));
         assertFalse(service.inscreverParticipanteEmAtividade(atividade, ana.getCpf()));
-        assertArrayEquals(new Participante[]{ana, null}, atividade.getInscritos());
+        assertEquals(List.of(ana), atividade.getInscritos());
         assertEquals(1, atividade.getVagasDisponiveis());
     }
 
@@ -128,7 +130,7 @@ class GerenciadorServiceTest {
         assertTrue(service.realizarInscricao(evento, bia));
         assertTrue(service.inscreverParticipanteEmAtividade(atividade, ana.getCpf()));
         assertFalse(service.inscreverParticipanteEmAtividade(atividade, bia.getCpf()));
-        assertArrayEquals(new Participante[]{ana}, atividade.getInscritos());
+        assertEquals(List.of(ana), atividade.getInscritos());
         assertEquals(0, atividade.getVagasDisponiveis());
         assertTrue(evento.isParticipanteInscrito(bia));
     }
@@ -151,7 +153,7 @@ class GerenciadorServiceTest {
 
     private void conferirEventoSemParticipantes() {
         assertEquals(3, evento.getVagasDisponiveis());
-        assertArrayEquals(new Participante[3], evento.getParticipantes());
+        assertEquals(List.of(), evento.getParticipantes());
     }
 
     @Test
@@ -163,7 +165,7 @@ class GerenciadorServiceTest {
         assertFalse(service.adicionarAtividade(candidata));
         conferirAtividades(pai);
         assertFalse(service.adicionarSubAtividade(pai, candidata));
-        assertArrayEquals(new Atividade[5], pai.getSubAtividades());
+        assertEquals(List.of(), pai.getSubAtividades());
     }
 
     @Test
@@ -183,15 +185,15 @@ class GerenciadorServiceTest {
         assertTrue(service.adicionarSubAtividade(quartoNivel, filhaExistente));
 
         assertFalse(service.adicionarSubAtividade(quartoNivel, raiz));
-        assertArrayEquals(new Atividade[]{outroRamo, segundoNivel, null, null, null}, raiz.getSubAtividades());
-        assertArrayEquals(new Atividade[]{terceiroNivel, null, null, null, null}, segundoNivel.getSubAtividades());
-        assertArrayEquals(new Atividade[]{quartoNivel, null, null, null, null}, terceiroNivel.getSubAtividades());
-        assertArrayEquals(new Atividade[]{filhaExistente, null, null, null, null}, quartoNivel.getSubAtividades());
-        assertArrayEquals(new Atividade[5], outroRamo.getSubAtividades());
+        assertEquals(List.of(outroRamo, segundoNivel), raiz.getSubAtividades());
+        assertEquals(List.of(terceiroNivel), segundoNivel.getSubAtividades());
+        assertEquals(List.of(quartoNivel), terceiroNivel.getSubAtividades());
+        assertEquals(List.of(filhaExistente), quartoNivel.getSubAtividades());
+        assertEquals(List.of(), outroRamo.getSubAtividades());
         conferirAtividades(raiz);
 
         assertTrue(service.adicionarSubAtividade(quartoNivel, novaFilha));
-        assertArrayEquals(new Atividade[]{filhaExistente, novaFilha, null, null, null}, quartoNivel.getSubAtividades());
+        assertEquals(List.of(filhaExistente, novaFilha), quartoNivel.getSubAtividades());
     }
 
     @Test
@@ -204,11 +206,11 @@ class GerenciadorServiceTest {
         assertFalse(service.adicionarSubAtividade(pai, filhaSemEvento));
         assertFalse(service.adicionarSubAtividade(paiSemEvento, filha));
         assertFalse(service.adicionarSubAtividade(paiSemEvento, filhaSemEvento));
-        assertArrayEquals(new Atividade[5], pai.getSubAtividades());
-        assertArrayEquals(new Atividade[5], paiSemEvento.getSubAtividades());
+        assertEquals(List.of(), pai.getSubAtividades());
+        assertEquals(List.of(), paiSemEvento.getSubAtividades());
 
         assertTrue(service.adicionarSubAtividade(pai, filha));
-        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
+        assertEquals(List.of(filha), pai.getSubAtividades());
     }
 
     @Test
@@ -220,7 +222,7 @@ class GerenciadorServiceTest {
         assertTrue(service.adicionarSubAtividade(pai, filha));
 
         assertFalse(service.adicionarSubAtividade(pai, filhaDeOutroEvento));
-        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
+        assertEquals(List.of(filha), pai.getSubAtividades());
     }
 
     @Test
@@ -229,7 +231,7 @@ class GerenciadorServiceTest {
         Palestra filha = palestra("Lab", "11h", lu, 1);
         assertFalse(service.criarEvento(null));
         assertTrue(service.criarEvento(evento));
-        assertSame(evento, service.getEventos()[0]);
+        assertSame(evento, service.getEventos().get(0));
         assertFalse(service.adicionarAtividade(null));
         assertTrue(service.adicionarAtividade(pai));
         conferirAtividades(pai);
@@ -240,10 +242,10 @@ class GerenciadorServiceTest {
         assertFalse(service.inscreverParticipanteEmAtividade(null, ana.getCpf()));
         assertFalse(service.inscreverParticipanteEmAtividade(pai, null));
         assertEquals(1, pai.getVagasDisponiveis());
-        assertArrayEquals(new Participante[1], pai.getInscritos());
+        assertEquals(List.of(), pai.getInscritos());
         assertFalse(service.adicionarSubAtividade(null, filha));
         assertFalse(service.adicionarSubAtividade(pai, null));
         assertTrue(service.adicionarSubAtividade(pai, filha));
-        assertSame(filha, pai.getSubAtividades()[0]);
+        assertSame(filha, pai.getSubAtividades().get(0));
     }
 }

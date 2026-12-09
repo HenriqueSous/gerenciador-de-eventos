@@ -1,26 +1,23 @@
 package com.ifba.sistema.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.ifba.sistema.model.Atividade;
 import com.ifba.sistema.model.Evento;
 import com.ifba.sistema.model.Inscrevivel;
 import com.ifba.sistema.model.Participante;
 
 public class GerenciadorService {
-    private Evento[] eventos;
-    private int indiceEvento;
+    private static final int MAX_EVENTOS = 10;
 
-    public GerenciadorService() {
-        this.eventos = new Evento[10];
-        this.indiceEvento = 0;
-    }
+    private final List<Evento> eventos = new ArrayList<>();
 
     public boolean criarEvento(Evento evento) {
-        if (evento == null || indiceEvento >= eventos.length) {
+        if (evento == null || eventos.size() >= MAX_EVENTOS) {
             return false;
         }
-        eventos[indiceEvento] = evento;
-        indiceEvento++;
-        return true;
+        return eventos.add(evento);
     }
 
     public boolean realizarInscricao(Inscrevivel alvo, Participante participante) {
@@ -38,6 +35,9 @@ public class GerenciadorService {
             return false;
         }
         Evento evento = atividade.getEvento();
+        if (evento == null) {
+            return false;
+        }
         Participante participante = evento.buscarParticipante(cpf);
         if (participante == null) {
             return false;
@@ -104,10 +104,8 @@ public class GerenciadorService {
 
         private static boolean verificarConflitosEntreAtividades(Evento evento, Atividade atividade) {
             for (Atividade atv : evento.getAtividades()) {
-                if (atv != null) {
-                    if (atv.getLocal().equalsIgnoreCase(atividade.getLocal()) && atv.getHorario().equalsIgnoreCase(atividade.getHorario())) {
-                        return true;
-                    }
+                if (atv.getLocal().equalsIgnoreCase(atividade.getLocal()) && atv.getHorario().equalsIgnoreCase(atividade.getHorario())) {
+                    return true;
                 }
             }
             return false;
@@ -115,18 +113,16 @@ public class GerenciadorService {
 
         private static boolean verificarConflitoMinistrante(Evento evento, Atividade novaAtividade) {
             for (Atividade atv : evento.getAtividades()) {
-                if (atv != null) {
-                    if (atv.getMinistrante().getCpf().equals(novaAtividade.getMinistrante().getCpf()) &&
-                            atv.getHorario().equalsIgnoreCase(novaAtividade.getHorario())) {
-                        return true;
-                    }
+                if (atv.getMinistrante().getCpf().equals(novaAtividade.getMinistrante().getCpf()) &&
+                        atv.getHorario().equalsIgnoreCase(novaAtividade.getHorario())) {
+                    return true;
                 }
             }
             return false;
         }
     }
 
-    public Evento[] getEventos() {
-        return eventos;
+    public List<Evento> getEventos() {
+        return List.copyOf(eventos);
     }
 }

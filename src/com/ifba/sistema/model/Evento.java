@@ -1,29 +1,26 @@
 package com.ifba.sistema.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Evento implements Inscrevivel{
+    private static final int MAX_ATIVIDADES = 10;
+
     private String nome;
     private Integer capacidadeMaxima;
-    private Participante[] participantes;
-    private Atividade[] atividades;
-    private Integer indiceAtividade;
-    private Integer indiceParticipante;
+    private final List<Participante> participantes = new ArrayList<>();
+    private final List<Atividade> atividades = new ArrayList<>();
 
     public Evento(String nome, int capacidadeMaxima) {
         this.nome = nome;
         this.capacidadeMaxima = Math.max(capacidadeMaxima, 0);
-        this.participantes = new Participante[this.capacidadeMaxima];
-        this.atividades = new Atividade[10];
-        this.indiceAtividade = 0;
-        this.indiceParticipante = 0;
     }
 
     public boolean adicionarAtividade(Atividade atividade) {
-        if (atividade == null || indiceAtividade >= this.atividades.length) {
+        if (atividade == null || atividades.size() >= MAX_ATIVIDADES) {
             return false;
         }
-        this.atividades[indiceAtividade] = atividade;
-        this.indiceAtividade++;
-        return true;
+        return this.atividades.add(atividade);
     }
 
     @Override
@@ -31,9 +28,7 @@ public class Evento implements Inscrevivel{
         if (participante == null || getVagasDisponiveis() <= 0 || isParticipanteInscrito(participante)) {
             return false;
         }
-        this.participantes[indiceParticipante] = participante;
-        this.indiceParticipante++;
-        return true;
+        return this.participantes.add(participante);
     }
 
     @Override
@@ -46,14 +41,14 @@ public class Evento implements Inscrevivel{
 
     @Override
     public int getVagasDisponiveis() {
-        return this.capacidadeMaxima - this.indiceParticipante;
+        return this.capacidadeMaxima - participantes.size();
     }
 
     public Double getPercentualOcupacao() {
         if (this.capacidadeMaxima == 0) {
             return null;
         }
-        return 100.0 * this.indiceParticipante / this.capacidadeMaxima;
+        return 100.0 * participantes.size() / this.capacidadeMaxima;
     }
 
     public Participante buscarParticipante(String cpf) {
@@ -61,26 +56,26 @@ public class Evento implements Inscrevivel{
     }
 
     private Participante buscarParticipanteRecursivo(String cpf, int indice) {
-        if (indice >= this.participantes.length || indice >= this.indiceParticipante) {
+        if (indice >= participantes.size()) {
             return null;
         }
-        if (this.participantes[indice] != null && this.participantes[indice].getCpf().equals(cpf)) {
-            return this.participantes[indice];
+        Participante participante = participantes.get(indice);
+        if (participante.getCpf().equals(cpf)) {
+            return participante;
         }
         return buscarParticipanteRecursivo(cpf, indice + 1);
     }
 
     public void listarAtividadesRecursivo(int indice) {
-        if (indice >= this.indiceAtividade || this.atividades[indice] == null) {
+        if (indice < 0 || indice >= atividades.size()) {
             return;
         }
-        this.atividades[indice].exibirHierarquiaRecursivo(0);
+        atividades.get(indice).exibirHierarquiaRecursivo(0);
         listarAtividadesRecursivo(indice + 1);
     }
 
     public String getNome() { return nome; }
     public int getCapacidadeMaxima() { return capacidadeMaxima; }
-    public Participante[] getParticipantes() { return participantes; }
-    public Atividade[] getAtividades() { return atividades; }
-    public int getIndiceAtividade() { return indiceAtividade; }
+    public List<Participante> getParticipantes() { return List.copyOf(participantes); }
+    public List<Atividade> getAtividades() { return List.copyOf(atividades); }
 }

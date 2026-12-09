@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class EventoTest {
@@ -16,7 +18,7 @@ class EventoTest {
         assertTrue(evento.cadastrarParticipante(ana));
         assertFalse(evento.cadastrarParticipante(outraComMesmoCpf));
         assertEquals(2, evento.getVagasDisponiveis());
-        assertArrayEquals(new Participante[]{ana, null, null}, evento.getParticipantes());
+        assertEquals(List.of(ana), evento.getParticipantes());
     }
 
     @Test
@@ -27,7 +29,7 @@ class EventoTest {
         assertEquals(0, pequeno.getVagasDisponiveis());
         assertFalse(pequeno.cadastrarParticipante(bia));
         assertEquals(0, pequeno.getVagasDisponiveis());
-        assertArrayEquals(new Participante[]{ana}, pequeno.getParticipantes());
+        assertEquals(List.of(ana), pequeno.getParticipantes());
         assertFalse(pequeno.isParticipanteInscrito(bia));
     }
 
@@ -86,8 +88,8 @@ class EventoTest {
         assertFalse(evento.isParticipanteInscrito(null));
         assertFalse(evento.adicionarAtividade(null));
         assertEquals(3, evento.getVagasDisponiveis());
-        assertArrayEquals(new Participante[3], evento.getParticipantes());
-        assertEquals(0, evento.getIndiceAtividade());
-        assertArrayEquals(new Atividade[10], evento.getAtividades());
+        assertEquals(List.of(), evento.getParticipantes());
+        assertEquals(0, evento.getAtividades().size());
+        assertEquals(List.of(), evento.getAtividades());
     }
 }

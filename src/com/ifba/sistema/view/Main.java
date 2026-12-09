@@ -4,6 +4,7 @@ import com.ifba.sistema.model.*;
 import com.ifba.sistema.service.GerenciadorService;
 
 import java.text.NumberFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
@@ -128,45 +129,37 @@ public class Main {
     }
 
     private static void listarEventos() {
-        Evento[] eventos = service.getEventos();
-        boolean possuiEventos = false;
+        List<Evento> eventos = service.getEventos();
         NumberFormat formatoPercentual = NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR"));
         formatoPercentual.setMaximumFractionDigits(2);
 
         System.out.println("\n=== LISTA DE EVENTOS ===");
-        for (int i = 0; i < eventos.length; i++) {
-            Evento evento = eventos[i];
-            if (evento != null) {
-                possuiEventos = true;
-                Double percentual = evento.getPercentualOcupacao();
-                String ocupacao = percentual == null
-                        ? "Ocupação indisponível"
-                        : "Ocupação: " + formatoPercentual.format(percentual.doubleValue()) + "%";
-                String indicadorAtivo = (evento == eventoSelecionado) ? " (SELECIONADO)" : "";
-                System.out.println((i + 1) + ". " + evento.getNome()
-                        + " [Vagas: " + evento.getVagasDisponiveis() + "/" + evento.getCapacidadeMaxima() + "]"
-                        + " [" + ocupacao + "]" + indicadorAtivo);
-            }
+        for (int i = 0; i < eventos.size(); i++) {
+            Evento evento = eventos.get(i);
+            Double percentual = evento.getPercentualOcupacao();
+            String ocupacao = percentual == null
+                    ? "Ocupação indisponível"
+                    : "Ocupação: " + formatoPercentual.format(percentual.doubleValue()) + "%";
+            String indicadorAtivo = (evento == eventoSelecionado) ? " (SELECIONADO)" : "";
+            System.out.println((i + 1) + ". " + evento.getNome()
+                    + " [Vagas: " + evento.getVagasDisponiveis() + "/" + evento.getCapacidadeMaxima() + "]"
+                    + " [" + ocupacao + "]" + indicadorAtivo);
         }
 
-        if (!possuiEventos) {
+        if (eventos.isEmpty()) {
             System.out.println("Nenhum evento cadastrado.");
         }
     }
 
     private static void selecionarEvento() {
-        Evento[] eventos = service.getEventos();
-        boolean possuiEventos = false;
+        List<Evento> eventos = service.getEventos();
 
         System.out.println("\n=== EVENTOS DISPONÍVEIS ===");
-        for (int i = 0; i < eventos.length; i++) {
-            if (eventos[i] != null) {
-                possuiEventos = true;
-                System.out.println("[" + (i + 1) + "] " + eventos[i].getNome());
-            }
+        for (int i = 0; i < eventos.size(); i++) {
+            System.out.println("[" + (i + 1) + "] " + eventos.get(i).getNome());
         }
 
-        if (!possuiEventos) {
+        if (eventos.isEmpty()) {
             System.out.println("Nenhum evento cadastrado no sistema.");
             return;
         }
@@ -174,8 +167,8 @@ public class Main {
         System.out.print("Selecione o número do evento desejado: ");
         int indice = Integer.parseInt(scanner.nextLine()) - 1;
 
-        if (indice >= 0 && indice < eventos.length && eventos[indice] != null) {
-            eventoSelecionado = eventos[indice];
+        if (indice >= 0 && indice < eventos.size()) {
+            eventoSelecionado = eventos.get(indice);
             System.out.println("Evento '" + eventoSelecionado.getNome() + "' selecionado!");
         } else {
             System.out.println("Opção inválida.");
@@ -304,26 +297,22 @@ public class Main {
     }
 
     private static Atividade selecionarAtividadeDoEvento() {
-        Atividade[] atividades = eventoSelecionado.getAtividades();
-        boolean possui = false;
+        List<Atividade> atividades = eventoSelecionado.getAtividades();
 
         System.out.println("\n=== ATIVIDADES DO EVENTO ===");
-        for (int i = 0; i < eventoSelecionado.getIndiceAtividade(); i++) {
-            if (atividades[i] != null) {
-                possui = true;
-                System.out.println("[" + (i + 1) + "] " + atividades[i].getNome() + " (Vagas: " + atividades[i].getVagasDisponiveis() + ")");
-            }
+        for (int i = 0; i < atividades.size(); i++) {
+            System.out.println("[" + (i + 1) + "] " + atividades.get(i).getNome() + " (Vagas: " + atividades.get(i).getVagasDisponiveis() + ")");
         }
 
-        if (!possui) {
+        if (atividades.isEmpty()) {
             System.out.println("Nenhuma atividade cadastrada neste evento.");
             return null;
         }
 
         System.out.print("Selecione o número da atividade: ");
         int idx = Integer.parseInt(scanner.nextLine()) - 1;
-        if (idx >= 0 && idx < eventoSelecionado.getIndiceAtividade() && atividades[idx] != null) {
-            return atividades[idx];
+        if (idx >= 0 && idx < atividades.size()) {
+            return atividades.get(idx);
         }
         System.out.println("Atividade inválida.");
         return null;
@@ -369,7 +358,7 @@ public class Main {
         }
 
         System.out.println("\n=== ATIVIDADES DO EVENTO (" + eventoSelecionado.getNome() + ") ===");
-        if (eventoSelecionado.getIndiceAtividade() == 0) {
+        if (eventoSelecionado.getAtividades().isEmpty()) {
             System.out.println("Nenhuma atividade cadastrada.");
             return;
         }

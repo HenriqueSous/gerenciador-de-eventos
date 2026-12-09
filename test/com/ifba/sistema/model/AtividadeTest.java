@@ -26,11 +26,13 @@ class AtividadeTest {
         Atividade atividade = palestra("Redes");
         Participante ana = new Participante("Ana", "11111111111", "ana@ifba");
         Participante outra = new Participante("Bia", ana.getCpf(), "bia@ifba");
+        assertFalse(atividade.cadastrarParticipante(ana));
+        assertTrue(evento.cadastrarParticipante(ana));
         assertTrue(atividade.cadastrarParticipante(ana));
         assertTrue(atividade.isParticipanteInscrito(outra));
         assertFalse(atividade.cadastrarParticipante(outra));
         assertEquals(1, atividade.getVagasDisponiveis());
-        assertArrayEquals(new Participante[]{ana, null}, atividade.getInscritos());
+        assertEquals(List.of(ana), atividade.getInscritos());
     }
 
     @Test
@@ -40,8 +42,8 @@ class AtividadeTest {
         assertFalse(atividade.isParticipanteInscrito(null));
         assertFalse(atividade.adicionarSubAtividade(null));
         assertEquals(2, atividade.getVagasDisponiveis());
-        assertArrayEquals(new Participante[2], atividade.getInscritos());
-        assertArrayEquals(new Atividade[5], atividade.getSubAtividades());
+        assertEquals(List.of(), atividade.getInscritos());
+        assertEquals(List.of(), atividade.getSubAtividades());
     }
 
     @Test
@@ -52,9 +54,9 @@ class AtividadeTest {
         assertTrue(pai.adicionarSubAtividade(primeira));
 
         assertFalse(pai.adicionarSubAtividade(pai));
-        assertArrayEquals(new Atividade[]{primeira, null, null, null, null}, pai.getSubAtividades());
+        assertEquals(List.of(primeira), pai.getSubAtividades());
         assertTrue(pai.adicionarSubAtividade(segunda));
-        assertSame(segunda, pai.getSubAtividades()[1]);
+        assertSame(segunda, pai.getSubAtividades().get(1));
     }
 
     @Test
@@ -64,8 +66,8 @@ class AtividadeTest {
         assertTrue(pai.adicionarSubAtividade(filha));
 
         assertFalse(filha.adicionarSubAtividade(pai));
-        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
-        assertArrayEquals(new Atividade[5], filha.getSubAtividades());
+        assertEquals(List.of(filha), pai.getSubAtividades());
+        assertEquals(List.of(), filha.getSubAtividades());
     }
 
     @Test
@@ -78,9 +80,9 @@ class AtividadeTest {
             assertTrue(service.adicionarSubAtividade(pai, esperadas[i]));
         }
         assertFalse(service.adicionarSubAtividade(pai, palestra("Extra")));
-        assertArrayEquals(esperadas, pai.getSubAtividades());
-        assertEquals(1, evento.getIndiceAtividade());
-        assertSame(pai, evento.getAtividades()[0]);
+        assertEquals(List.of(esperadas), pai.getSubAtividades());
+        assertEquals(1, evento.getAtividades().size());
+        assertSame(pai, evento.getAtividades().get(0));
     }
 
     @Test

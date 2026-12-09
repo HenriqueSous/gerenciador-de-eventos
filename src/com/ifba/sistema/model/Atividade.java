@@ -1,6 +1,11 @@
 package com.ifba.sistema.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Atividade implements Inscrevivel{
+    private static final int MAX_SUBATIVIDADES = 5;
+
     private String nome;
     private String local;
     private String horario;
@@ -8,10 +13,8 @@ public abstract class Atividade implements Inscrevivel{
     private Ministrante ministrante;
     private Evento evento;
     private Integer capacidadeMaxima;
-    private Integer indiceParticipante;
-    private Participante[] inscritos;
-    private Atividade[] subAtividades;
-    private Integer indiceSubAtividade;
+    private final List<Participante> inscritos = new ArrayList<>();
+    private final List<Atividade> subAtividades = new ArrayList<>();
 
     public Atividade(String nome, String local, String horario, int duracaoMinutos, Ministrante ministrante, Evento evento, int capacidadeMaxima) {
         this.nome = nome;
@@ -21,10 +24,6 @@ public abstract class Atividade implements Inscrevivel{
         this.ministrante = ministrante;
         this.evento = evento;
         this.capacidadeMaxima = Math.max(capacidadeMaxima, 0);
-        this.indiceParticipante = 0;
-        this.inscritos = new Participante[this.capacidadeMaxima];
-        this.subAtividades = new Atividade[5];
-        this.indiceSubAtividade = 0;
     }
 
     @Override
@@ -32,9 +31,10 @@ public abstract class Atividade implements Inscrevivel{
         if (participante == null || getVagasDisponiveis() <= 0 || isParticipanteInscrito(participante)) {
             return false;
         }
-        this.inscritos[indiceParticipante] = participante;
-        this.indiceParticipante++;
-        return true;
+        if (evento == null || !evento.isParticipanteInscrito(participante)) {
+            return false;
+        }
+        return this.inscritos.add(participante);
     }
 
     @Override
@@ -42,8 +42,8 @@ public abstract class Atividade implements Inscrevivel{
         if (participante == null) {
             return false;
         }
-        for (int i = 0; i < this.indiceParticipante; i++) {
-            if (this.inscritos[i] != null && this.inscritos[i].getCpf().equals(participante.getCpf())) {
+        for (Participante inscrito : inscritos) {
+            if (inscrito.getCpf().equals(participante.getCpf())) {
                 return true;
             }
         }
@@ -52,11 +52,11 @@ public abstract class Atividade implements Inscrevivel{
 
     @Override
     public int getVagasDisponiveis() {
-        return this.capacidadeMaxima - this.indiceParticipante;
+        return this.capacidadeMaxima - inscritos.size();
     }
 
     public boolean adicionarSubAtividade(Atividade subAtividade) {
-        if (subAtividade == null || indiceSubAtividade >= this.subAtividades.length) {
+        if (subAtividade == null || subAtividades.size() >= MAX_SUBATIVIDADES) {
             return false;
         }
 
@@ -64,9 +64,7 @@ public abstract class Atividade implements Inscrevivel{
             return false;
         }
 
-        this.subAtividades[indiceSubAtividade] = subAtividade;
-        this.indiceSubAtividade++;
-        return true;
+        return this.subAtividades.add(subAtividade);
     }
 
     public void exibirHierarquiaRecursivo(int nivel) {
@@ -74,10 +72,8 @@ public abstract class Atividade implements Inscrevivel{
         System.out.println(indentacao + "--------------------------------");
         exibirAtividade(indentacao);
 
-        for (int i = 0; i < this.indiceSubAtividade; i++) {
-            if (this.subAtividades[i] != null) {
-                this.subAtividades[i].exibirHierarquiaRecursivo(nivel + 1);
-            }
+        for (Atividade subAtividade : subAtividades) {
+            subAtividade.exibirHierarquiaRecursivo(nivel + 1);
         }
     }
 
@@ -87,7 +83,7 @@ public abstract class Atividade implements Inscrevivel{
         }
 
         for (Atividade subAtividade : this.subAtividades) {
-            if (subAtividade != null && subAtividade.contemNaHierarquia(alvo)) {
+            if (subAtividade.contemNaHierarquia(alvo)) {
                 return true;
             }
         }
@@ -103,7 +99,6 @@ public abstract class Atividade implements Inscrevivel{
     public Ministrante getMinistrante() { return ministrante; }
     public Evento getEvento() { return evento; }
     public int getCapacidadeMaxima() { return capacidadeMaxima; }
-    public int getIndiceParticipante() { return indiceParticipante; }
-    public Participante[] getInscritos() { return inscritos; }
-    public Atividade[] getSubAtividades() { return subAtividades; }
+    public List<Participante> getInscritos() { return List.copyOf(inscritos); }
+    public List<Atividade> getSubAtividades() { return List.copyOf(subAtividades); }
 }
