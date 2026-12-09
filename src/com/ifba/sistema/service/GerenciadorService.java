@@ -27,7 +27,7 @@ public class GerenciadorService {
         if (alvo == null || participante == null) {
             return false;
         }
-        if (validarCpf(participante.getCpf()) || !validarEmail(participante.getEmail())) {
+        if (isCpfInvalido(participante.getCpf()) || !isEmailValido(participante.getEmail())) {
             return false;
         }
         return alvo.cadastrarParticipante(participante);
@@ -64,11 +64,11 @@ public class GerenciadorService {
         return false;
     }
 
-    private static boolean validarCpf(String cpf) {
+    private static boolean isCpfInvalido(String cpf) {
         return cpf == null || !cpf.matches("\\d{11}");
     }
 
-    private boolean validarEmail(String email) {
+    private boolean isEmailValido(String email) {
         return email != null && email.contains("@");
     }
 
@@ -80,7 +80,7 @@ public class GerenciadorService {
                 return false;
             }
 
-            if (validarCpf(atividade.getMinistrante().getCpf())) {
+            if (isCpfInvalido(atividade.getMinistrante().getCpf())) {
                 return false;
             }
             if (verificarConflitosEntreAtividades(evento, atividade)) {
@@ -102,7 +102,7 @@ public class GerenciadorService {
                 return false;
             }
 
-            return !validarCpf(subAtividade.getMinistrante().getCpf());
+            return !isCpfInvalido(subAtividade.getMinistrante().getCpf());
         }
 
         private static boolean verificarConflitosEntreAtividades(Evento evento, Atividade atividade) {
