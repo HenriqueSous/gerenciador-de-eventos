@@ -59,6 +59,11 @@ public abstract class Atividade implements Inscrevivel{
         if (subAtividade == null || indiceSubAtividade >= this.subAtividades.length) {
             return false;
         }
+
+        if (this.contemNaHierarquia(subAtividade)) {
+            return false;
+        }
+
         this.subAtividades[indiceSubAtividade] = subAtividade;
         this.indiceSubAtividade++;
         return true;
@@ -74,6 +79,15 @@ public abstract class Atividade implements Inscrevivel{
                 this.subAtividades[i].exibirHierarquiaRecursivo(nivel + 1);
             }
         }
+    }
+
+    private boolean contemNaHierarquia(Atividade alvo) {
+        for (Atividade atv : alvo.getSubAtividades()) {
+            if (this.equals(atv)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public abstract void exibirAtividade(String indentacao);

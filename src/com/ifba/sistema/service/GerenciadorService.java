@@ -58,13 +58,10 @@ public class GerenciadorService {
     }
 
     public boolean adicionarSubAtividade(Atividade atividadePai, Atividade subAtividade) {
-        if (atividadePai == null || subAtividade == null) {
-            return false;
+        if (ValidadorCadastroAtividade.validarSubAtividade(atividadePai, subAtividade)) {
+            return atividadePai.adicionarSubAtividade(subAtividade);
         }
-        if (validarCpf(subAtividade.getMinistrante().getCpf())) {
-            return false;
-        }
-        return atividadePai.adicionarSubAtividade(subAtividade);
+        return false;
     }
 
     private static boolean validarCpf(String cpf) {
@@ -78,6 +75,7 @@ public class GerenciadorService {
     private static class ValidadorCadastroAtividade {
         public static boolean validarAtividade(Atividade atividade) {
             Evento evento = atividade.getEvento();
+
             if (evento == null || atividade.getMinistrante() == null) {
                 return false;
             }
@@ -88,10 +86,23 @@ public class GerenciadorService {
             if (verificarConflitosEntreAtividades(evento, atividade)) {
                 return false;
             }
-            if (verificarConflitoMinistrante(evento, atividade)) {
+            return !verificarConflitoMinistrante(evento, atividade);
+        }
+
+        public static boolean validarSubAtividade(Atividade atividadePai, Atividade subAtividade) {
+            if (atividadePai == null || subAtividade == null || subAtividade.getMinistrante() == null) {
                 return false;
             }
-            return true;
+
+            if (atividadePai.equals(subAtividade)) {
+                return false;
+            }
+
+            if (atividadePai.getEvento() != subAtividade.getEvento()) {
+                return false;
+            }
+
+            return !validarCpf(subAtividade.getMinistrante().getCpf());
         }
 
         private static boolean verificarConflitosEntreAtividades(Evento evento, Atividade atividade) {
