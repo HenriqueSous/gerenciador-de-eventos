@@ -45,6 +45,30 @@ class AtividadeTest {
     }
 
     @Test
+    void deveRecusarPropriaInstanciaComoFilhaSemConsumirPosicao() {
+        Atividade pai = palestra("Redes");
+        Atividade primeira = palestra("Introdução");
+        Atividade segunda = palestra("Prática");
+        assertTrue(pai.adicionarSubAtividade(primeira));
+
+        assertFalse(pai.adicionarSubAtividade(pai));
+        assertArrayEquals(new Atividade[]{primeira, null, null, null, null}, pai.getSubAtividades());
+        assertTrue(pai.adicionarSubAtividade(segunda));
+        assertSame(segunda, pai.getSubAtividades()[1]);
+    }
+
+    @Test
+    void deveRecusarCicloDeDuasAtividadesEmChamadaDireta() {
+        Atividade pai = palestra("Redes");
+        Atividade filha = palestra("Introdução");
+        assertTrue(pai.adicionarSubAtividade(filha));
+
+        assertFalse(filha.adicionarSubAtividade(pai));
+        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
+        assertArrayEquals(new Atividade[5], filha.getSubAtividades());
+    }
+
+    @Test
     void deveManterCincoSubatividadesSobOMesmoPaiAoRecusarASexta() {
         Atividade pai = palestra("Redes");
         assertTrue(service.adicionarAtividade(pai));

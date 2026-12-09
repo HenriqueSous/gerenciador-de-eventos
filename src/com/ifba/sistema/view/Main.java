@@ -3,6 +3,8 @@ package com.ifba.sistema.view;
 import com.ifba.sistema.model.*;
 import com.ifba.sistema.service.GerenciadorService;
 
+import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.Scanner;
 
 public class Main {
@@ -128,14 +130,22 @@ public class Main {
     private static void listarEventos() {
         Evento[] eventos = service.getEventos();
         boolean possuiEventos = false;
+        NumberFormat formatoPercentual = NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR"));
+        formatoPercentual.setMaximumFractionDigits(2);
 
         System.out.println("\n=== LISTA DE EVENTOS ===");
         for (int i = 0; i < eventos.length; i++) {
-            if (eventos[i] != null) {
+            Evento evento = eventos[i];
+            if (evento != null) {
                 possuiEventos = true;
-                String indicadorAtivo = (eventos[i] == eventoSelecionado) ? " (SELECIONADO)" : "";
-                System.out.println((i + 1) + ". " + eventos[i].getNome()
-                        + " [Vagas: " + eventos[i].getVagasDisponiveis() + "/" + eventos[i].getCapacidadeMaxima() + "]" + indicadorAtivo);
+                Double percentual = evento.getPercentualOcupacao();
+                String ocupacao = percentual == null
+                        ? "Ocupação indisponível"
+                        : "Ocupação: " + formatoPercentual.format(percentual.doubleValue()) + "%";
+                String indicadorAtivo = (evento == eventoSelecionado) ? " (SELECIONADO)" : "";
+                System.out.println((i + 1) + ". " + evento.getNome()
+                        + " [Vagas: " + evento.getVagasDisponiveis() + "/" + evento.getCapacidadeMaxima() + "]"
+                        + " [" + ocupacao + "]" + indicadorAtivo);
             }
         }
 

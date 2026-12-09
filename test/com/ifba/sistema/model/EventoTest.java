@@ -31,6 +31,22 @@ class EventoTest {
         assertFalse(pequeno.isParticipanteInscrito(bia));
     }
 
+    @Test
+    void deveCalcularOcupacaoComInscricoesAtuaisECapacidadePositiva() {
+        Evento feira = new Evento("Feira", 4);
+        assertEquals(0.0, feira.getPercentualOcupacao());
+        assertTrue(feira.cadastrarParticipante(ana));
+        assertEquals(25.0, feira.getPercentualOcupacao());
+        assertTrue(feira.cadastrarParticipante(new Participante("Bia", "22222222222", "bia@ifba")));
+        assertTrue(feira.cadastrarParticipante(new Participante("Leo", "33333333333", "leo@ifba")));
+        assertEquals(75.0, feira.getPercentualOcupacao());
+    }
+
+    @Test
+    void deveRetornarOcupacaoIndisponivelComCapacidadeZero() {
+        assertNull(new Evento("Feira", 0).getPercentualOcupacao());
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {-1, 0})
     void deveIniciarEventoEAtividadeSemVagasParaCapacidadeNaoPositiva(int capacidade) {

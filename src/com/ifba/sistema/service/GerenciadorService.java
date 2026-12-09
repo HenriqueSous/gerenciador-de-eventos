@@ -94,11 +94,8 @@ public class GerenciadorService {
                 return false;
             }
 
-            if (atividadePai.equals(subAtividade)) {
-                return false;
-            }
-
-            if (atividadePai.getEvento() != subAtividade.getEvento()) {
+            Evento eventoPai = atividadePai.getEvento();
+            if (eventoPai == null || eventoPai != subAtividade.getEvento()) {
                 return false;
             }
 

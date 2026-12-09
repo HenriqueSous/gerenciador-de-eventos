@@ -167,6 +167,63 @@ class GerenciadorServiceTest {
     }
 
     @Test
+    void deveRecusarCicloEmHierarquiaComQuatroAtividadesEPreservarVinculos() {
+        Atividade raiz = palestra("Auditório", "09h", lu, 2);
+        Atividade outroRamo = palestra("Sala A", "10h", lu, 2);
+        Atividade segundoNivel = palestra("Sala B", "10h", lu, 2);
+        Atividade terceiroNivel = palestra("Sala B", "11h", lu, 2);
+        Atividade quartoNivel = palestra("Sala B", "12h", lu, 2);
+        Atividade filhaExistente = palestra("Sala B", "13h", lu, 2);
+        Atividade novaFilha = palestra("Sala B", "14h", lu, 2);
+        assertTrue(service.adicionarAtividade(raiz));
+        assertTrue(service.adicionarSubAtividade(raiz, outroRamo));
+        assertTrue(service.adicionarSubAtividade(raiz, segundoNivel));
+        assertTrue(service.adicionarSubAtividade(segundoNivel, terceiroNivel));
+        assertTrue(service.adicionarSubAtividade(terceiroNivel, quartoNivel));
+        assertTrue(service.adicionarSubAtividade(quartoNivel, filhaExistente));
+
+        assertFalse(service.adicionarSubAtividade(quartoNivel, raiz));
+        assertArrayEquals(new Atividade[]{outroRamo, segundoNivel, null, null, null}, raiz.getSubAtividades());
+        assertArrayEquals(new Atividade[]{terceiroNivel, null, null, null, null}, segundoNivel.getSubAtividades());
+        assertArrayEquals(new Atividade[]{quartoNivel, null, null, null, null}, terceiroNivel.getSubAtividades());
+        assertArrayEquals(new Atividade[]{filhaExistente, null, null, null, null}, quartoNivel.getSubAtividades());
+        assertArrayEquals(new Atividade[5], outroRamo.getSubAtividades());
+        conferirAtividades(raiz);
+
+        assertTrue(service.adicionarSubAtividade(quartoNivel, novaFilha));
+        assertArrayEquals(new Atividade[]{filhaExistente, novaFilha, null, null, null}, quartoNivel.getSubAtividades());
+    }
+
+    @Test
+    void deveRecusarVinculoSeFaltarEventoDoPaiOuDaFilha() {
+        Atividade pai = palestra("Sala", "09h", lu, 2);
+        Atividade filha = palestra("Lab", "10h", lu, 2);
+        Atividade paiSemEvento = new Palestra("Java", "Sala", "09h", 50, lu, null, 2, 10);
+        Atividade filhaSemEvento = new Palestra("Redes", "Lab", "10h", 50, lu, null, 2, 10);
+
+        assertFalse(service.adicionarSubAtividade(pai, filhaSemEvento));
+        assertFalse(service.adicionarSubAtividade(paiSemEvento, filha));
+        assertFalse(service.adicionarSubAtividade(paiSemEvento, filhaSemEvento));
+        assertArrayEquals(new Atividade[5], pai.getSubAtividades());
+        assertArrayEquals(new Atividade[5], paiSemEvento.getSubAtividades());
+
+        assertTrue(service.adicionarSubAtividade(pai, filha));
+        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
+    }
+
+    @Test
+    void deveRecusarVinculoEntreEventosDistintosMesmoComDadosIguais() {
+        Evento outroEvento = new Evento(evento.getNome(), evento.getCapacidadeMaxima());
+        Atividade pai = palestra("Sala", "09h", lu, 2);
+        Atividade filha = palestra("Sala", "10h", lu, 2);
+        Atividade filhaDeOutroEvento = new Palestra("Java", "Lab", "11h", 50, lu, outroEvento, 2, 10);
+        assertTrue(service.adicionarSubAtividade(pai, filha));
+
+        assertFalse(service.adicionarSubAtividade(pai, filhaDeOutroEvento));
+        assertArrayEquals(new Atividade[]{filha, null, null, null, null}, pai.getSubAtividades());
+    }
+
+    @Test
     void deveRecusarArgumentosNulosSemConsumirPosicoes() {
         Palestra pai = palestra("Sala", "09h", lu, 1);
         Palestra filha = palestra("Lab", "11h", lu, 1);

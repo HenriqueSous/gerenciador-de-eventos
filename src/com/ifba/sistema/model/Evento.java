@@ -41,12 +41,19 @@ public class Evento implements Inscrevivel{
         if (participante == null) {
             return false;
         }
-        return buscarParticipanteRecursivo(participante.getCpf(), 0) != null;
+        return buscarParticipante(participante.getCpf()) != null;
     }
 
     @Override
     public int getVagasDisponiveis() {
         return this.capacidadeMaxima - this.indiceParticipante;
+    }
+
+    public Double getPercentualOcupacao() {
+        if (this.capacidadeMaxima == 0) {
+            return null;
+        }
+        return 100.0 * this.indiceParticipante / this.capacidadeMaxima;
     }
 
     public Participante buscarParticipante(String cpf) {

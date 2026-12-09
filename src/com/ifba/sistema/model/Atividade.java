@@ -60,7 +60,7 @@ public abstract class Atividade implements Inscrevivel{
             return false;
         }
 
-        if (this.contemNaHierarquia(subAtividade)) {
+        if (subAtividade.contemNaHierarquia(this)) {
             return false;
         }
 
@@ -82,8 +82,12 @@ public abstract class Atividade implements Inscrevivel{
     }
 
     private boolean contemNaHierarquia(Atividade alvo) {
-        for (Atividade atv : alvo.getSubAtividades()) {
-            if (this.equals(atv)) {
+        if (this == alvo) {
+            return true;
+        }
+
+        for (Atividade subAtividade : this.subAtividades) {
+            if (subAtividade != null && subAtividade.contemNaHierarquia(alvo)) {
                 return true;
             }
         }
