@@ -13,7 +13,7 @@ public class Evento implements Inscrevivel{
 
     public Evento(String nome, int capacidadeMaxima) {
         this.nome = nome;
-        this.capacidadeMaxima = Math.max(capacidadeMaxima, 0);
+        this.capacidadeMaxima = capacidadeMaxima;
     }
 
     public boolean adicionarAtividade(Atividade atividade) {
